@@ -43,6 +43,7 @@ import { TeacherHonorPage } from './pages/TeacherHonorPage';
 import { HonorSlipPage } from './pages/HonorSlipPage';
 import { HonorReceiptPage } from './pages/HonorReceiptPage';
 
+const MonitoringPage = lazy(() => import('./pages/MonitoringPage'));
 const HiraganaPage = lazy(() => import('./pages/HiraganaPage').then((module) => ({ default: module.HiraganaPage })));
 const KatakanaPage = lazy(() => import('./pages/KatakanaPage').then((module) => ({ default: module.KatakanaPage })));
 const VocabularyPage = lazy(() => import('./pages/VocabularyPage').then((module) => ({ default: module.VocabularyPage })));
@@ -74,6 +75,7 @@ export default function App() {
       <Route path="invoice/:invoiceId" element={<InvoiceDetailPage />} />
       <Route path="rekaman-kelas" element={<ClassRecordingsPage />} />
       <Route path="pengajar/upload-video" element={<UploadClassRecordingPage />} />
+      <Route path="pengajar/monitoring" element={<LazyModule><MonitoringPage /></LazyModule>} />
       <Route path="pengajar/dashboard" element={<TeacherDashboardPage />} />
       <Route path="pengajar/honor" element={<TeacherHonorPage />} />
       <Route path="pengajar/laporan-bulanan" element={<TeacherMonthlyReportsPage />} />

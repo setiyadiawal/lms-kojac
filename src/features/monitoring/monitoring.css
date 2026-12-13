@@ -1,0 +1,122 @@
+.ma {padding-bottom:48px;overflow-wrap:anywhere;color:var(--ink);line-height:1.5;container-type:inline-size}
+.ma h1 {font-size:clamp(24px,4vw,32px);letter-spacing:-.035em;margin:0}
+.ma h2 {font-size:19px;margin:24px 0 10px;display:flex;align-items:center;gap:9px;scroll-margin-top:90px}
+.ma p,.ma small {font-size:13px;color:var(--muted);margin:6px 0}
+.ma small {display:block;font-size:12px;font-weight:500}
+.ma .eyebrow {color:var(--maroon);font-size:11px;letter-spacing:.1em;font-weight:800}
+.ma-tools {display:grid;grid-template-columns:minmax(170px,2fr) minmax(95px,1fr);gap:10px;align-items:end}
+.ma-filters {grid-template-columns:2fr 1fr 1fr auto;margin:14px 0}
+.ma-tools label {font-size:12px;font-weight:700;display:grid;gap:4px;min-width:0}
+.ma-tools :is(select,input,button),.ma-pages button {background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%;min-width:0;font:inherit;font-size:14px}
+.ma-tools button,.ma-pages button {color:var(--maroon);font-weight:700}
+.ma :focus-visible {outline:3px solid var(--maroon);outline-offset:2px}
+.ma button:enabled:hover {background:var(--cream);border-color:var(--maroon);}
+.ma summary {font-size:13px;font-weight:650;cursor:pointer;padding:4px 0}
+.ma [lang=ja] {font-size:14px}
+.ma strong[lang=ja] {font-size:18px}
+.ma .ma-list {margin-top:12px;overflow:hidden;width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.ma-list :is(th,td) {text-align:center;padding:10px 5px;white-space:normal;border:0}
+.ma-list tbody :is(th,td) {border-top:1px solid var(--line);font-weight:400}
+.ma-list th:first-child {width:35%;text-align:left;padding-left:16px}
+.ma-list thead th {background:var(--soft);color:var(--maroon)}
+.ma-person {display:none}
+.ma-tag {display:inline-block;padding:4px 9px;background:var(--cream);color:var(--muted);border-radius:8px;font-weight:700;font-size:12px}
+.ma-positive {background:#dff4ee;color:#165e50}
+.ma-check {background:#ffe5db;color:#973509}
+.ma-pages {display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;margin-top:12px}
+.ma-pages button {display:flex;align-items:center;gap:3px;width:auto}
+@container (max-width: 800px){
+  .ma-filters {grid-template-columns:1fr 1fr}
+  .ma-filters label:first-child,.ma-filters button {grid-column:1/-1}
+}
+@container (max-width: 665px){
+  .ma .ma-list,.ma-list tbody {display:block}
+  .ma-list thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ma-list tbody tr {display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px;border-top:1px solid var(--line)}
+  .ma-list tbody :is(th,td) {border:0;padding:0}
+  .ma-list tbody th:first-child,.ma-list td:only-of-type {grid-column:1/-1;width:100%;padding:0}
+  .ma-person {display:block;font-size:12px;margin-bottom:3px}
+  .ma-pages button {font-size:12px;padding:6px}
+}
+.ma-list td {overflow-wrap:anywhere}
+.ma .ma-list,.ma-roster,.ma-detail,.ma-wait {background:var(--white);border:1px solid var(--line);border-radius:18px;font-size:13px}
+.ma-wait {padding:42px 16px;text-align:center;color:var(--muted)}
+.ma-top,.ma-nav,.ma-roster header,.ma-name,.ma-overview,.ma-tabs,.ma-nav small,.ma h1,.ma-back,.ma-filters button {display:flex;align-items:center;gap:9px}
+.ma-top,.ma-nav,.ma-roster header {justify-content:space-between;flex-wrap:wrap}
+.ma h1 {line-height:1.25;color:var(--ink)}
+.ma h1 svg,.ma-tools svg,.ma-row>svg {color:var(--maroon);flex-shrink:0}
+.ma-top .ma-tools {grid-template-columns:minmax(150px,240px) 118px 44px;max-width:100%;gap:8px}
+.ma-top label {position:relative;font-size:0;display:block}
+.ma-top label svg {position:absolute;top:15px;left:13px;pointer-events:none}
+.ma-top label svg:last-child {right:10px;left:auto}
+.ma-top label select {appearance:none;padding:0 28px 0 37px;text-overflow:ellipsis;font-size:13px;font-weight:700;border-color:var(--line);cursor:pointer}
+.ma-top .ma-refresh {display:grid;place-items:center;border-color:var(--line)}
+.ma-nav {margin:24px 0 16px;scroll-margin:90px;outline:none}
+.ma-nav small {gap:5px}
+.ma-tabs {background:var(--soft);border-radius:13px;padding:4px;gap:3px}
+.ma-tabs button,.ma-back {display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:700;border:0;background:none;color:var(--muted);min-height:38px;padding:0 16px;border-radius:10px}
+.ma-tabs [aria-pressed=true] {background:var(--white);color:var(--maroon);}
+.ma-overview {position:relative;overflow:hidden;isolation:isolate;gap:22px;background:var(--maroon);border-radius:19px;padding:26px;color:var(--white)}
+.ma-overview h2 {font-size:clamp(19px,2vw,24px);margin:4px 0;line-height:1.26;color:var(--white)}
+.ma-overview p {margin:0;color:var(--soft);line-height:1.6}
+.ma-overview small {font-size:11px;letter-spacing:.09em;color:var(--white);font-weight:750;margin:0}
+.ma-ring {width:90px;height:90px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;padding:7px}
+.ma-ring b {background:var(--maroon-dark);border-radius:50%;width:100%;height:100%;display:flex;align-items:baseline;justify-content:center;font-size:29px;line-height:75px}
+.ma-ring span {font-size:16px;color:var(--soft)}
+.ma-aside {margin-left:auto;width:39%;flex-shrink:0;padding:14px 17px;background:var(--maroon-dark);border:1px solid var(--maroon-dark);border-radius:14px;font-size:13px}
+.ma-aside p {margin-top:4px}
+.ma-aside button {background:var(--white);color:var(--maroon);padding:6px 10px;margin:5px 6px 0 0;border:0;border-radius:9px;font-size:12px}
+.ma-roster,.ma-detail {margin-top:18px;overflow:hidden}
+.ma-roster header {padding:18px 21px}
+.ma-roster h2 {margin:0}
+.ma-roster h2 span {color:var(--maroon);background:var(--soft);font-size:12px;border-radius:16px;padding:2px 9px}
+.ma-row {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr) 100px 18px;gap:18px;align-items:center;padding:15px 22px;width:100%;border:0;border-top:1px solid var(--line);text-align:left;background:var(--white);font-size:13px;color:var(--ink)}
+.ma-row:focus-visible {outline-offset:-3px}
+.ma-row.ma-caption {background:var(--cream);padding-block:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.ma-name {font-weight:700;min-width:0;overflow-wrap:anywhere}
+.ma-name i {display:grid;place-items:center;background:var(--soft);color:var(--maroon);font-size:12px;font-style:normal;width:36px;height:36px;border-radius:50%;flex-shrink:0}
+.ma-time,.ma-count {color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.ma-mobile-label {display:none}
+.ma-track {display:block;max-width:128px;height:5px;background:var(--line);border-radius:8px;margin-top:5px;overflow:hidden}
+.ma-track span {display:block;height:100%;background:var(--maroon)}
+.ma-detail {padding:18px}
+.ma-back {padding:0;color:var(--maroon)}
+.ma-detail h2 {margin-top:7px}
+.ma-filters button {justify-content:center}
+.ma-list tr:hover {background:var(--cream)}
+.ma-list th {overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+  .ma-row,.ma-tabs button {transition:background .16s ease}
+  .ma-row>svg {transition:transform .16s ease}
+  .ma-row:hover>svg {transform:translateX(3px)}
+  .ma-detail,.ma-roster {animation:ma-in .18s ease}
+  @keyframes ma-in {from{opacity:.5;transform:translateY(4px)}}
+}
+@container (max-width:800px){
+ .ma-top .ma-tools {width:100%;grid-template-columns:minmax(0,1fr) 112px 44px}
+ .ma-overview {flex-wrap:wrap;gap:13px;padding:18px}
+ .ma-overview>div:nth-child(2) {flex:1;min-width:0}
+ .ma-aside {width:100%;padding:12px}
+ .ma-row {gap:10px;padding:14px;grid-template-columns:1.45fr 1fr 1fr 92px 16px}
+ .ma-detail {padding:12px}
+}
+@container (max-width:665px){
+ .ma-ring {width:63px;height:63px;padding:5px}
+ .ma-ring b {font-size:21px;line-height:53px}
+ .ma-ring span {font-size:13px}
+ .ma-nav {margin:16px 0 10px;gap:4px}
+ .ma-tabs {width:100%}
+ .ma-tabs button {flex:1;padding:0 4px}
+ .ma-row.ma-caption {display:none}
+ .ma-row {grid-template-columns:minmax(0,1fr) auto 15px;gap:8px 5px}
+ .ma-time {grid-column:1/4;grid-row:3}
+ .ma-count {grid-column:1/4;grid-row:2;display:flex;gap:8px;align-items:center}
+ .ma-count .ma-mobile-label {display:inline}
+ .ma-track {flex:1;max-width:none;margin:0}
+ .ma-roster header {padding:15px;gap:0}
+ .ma-roster header small {width:100%;margin:2px 0 0}
+ .ma-top .ma-tools {grid-template-columns:minmax(0,1fr) 92px 44px;gap:5px}
+ .ma-top label svg:first-child {display:none}
+ .ma-top label select {padding-left:9px;font-size:12px}
+ .ma-top h1 {font-size:23px}
+}

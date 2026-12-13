@@ -25,11 +25,11 @@ import {
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../state/AuthContext';
-import { APP_ROLE_LABEL, USER_MANAGEMENT_ROLES, type AppRole } from '../types';
+import { APP_ROLE_LABEL, TEACHING_ROLES, USER_MANAGEMENT_ROLES, type AppRole } from '../types';
 import '../classroom.css';
 import '../notification-center.css';
 
-const TEACHING_ROLES = new Set<AppRole>(['pengajar', 'administrator', 'manager', 'co_founder', 'founder']);
+
 
 const NOTIFICATION_RETRY_DELAY_MS = 650;
 
@@ -151,6 +151,7 @@ function AppNavigationContent({
         <div className="app-nav-section">
           <span className="app-nav-section-label">PENGAJAR</span>
           <NavigationLink to="/pengajar/dashboard" label="Dashboard Pengajar" icon={LayoutDashboard} onNavigate={onNavigate}/>
+          <NavigationLink to="/pengajar/monitoring" label="Monitoring Akademik" icon={BarChart3} onNavigate={onNavigate}/>
           <NavigationLink to="/kelas-mengajar" label="Kelas Mengajar" icon={School} onNavigate={onNavigate}/>
           <NavigationLink to="/pengajar/tugas" label="Tugas Kelas" icon={FileText} onNavigate={onNavigate}/>
           <NavigationLink to="/pengajar/honor" label="Honor Saya" icon={WalletCards} onNavigate={onNavigate}/>

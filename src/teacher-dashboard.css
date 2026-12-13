@@ -73,3 +73,11 @@ button.teacher-dashboard-secondary-link{font:inherit}
 @media(max-width:560px){.teacher-dashboard-page{padding-bottom:36px}.teacher-dashboard-header h1{font-size:27px}.teacher-dashboard-summary-grid{grid-template-columns:1fr 1fr;gap:8px}.teacher-dashboard-summary-card{padding:12px}.teacher-dashboard-summary-card strong{font-size:17px}.teacher-dashboard-class-overview{padding:16px}.teacher-dashboard-class-title{flex-direction:column}.teacher-student-progress-card{padding:15px}.teacher-student-overview{grid-template-columns:1fr}.teacher-student-module-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.teacher-dashboard-summary-grid{grid-template-columns:1fr}.teacher-student-module-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.teacher-dashboard-skeleton{animation:none}}
+
+.teacher-dashboard-shortcuts {display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.teacher-dashboard-shortcuts a {min-height:44px;white-space:nowrap}
+.teacher-dashboard-shortcuts small {padding:2px 6px;border:1px solid currentColor;border-radius:6px}
+@media(max-width:760px){
+  .teacher-dashboard-shortcuts {width:100%}
+  .teacher-dashboard-shortcuts a {flex:1 1 auto}
+}

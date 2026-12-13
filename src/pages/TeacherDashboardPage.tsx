@@ -17,7 +17,7 @@ import { Link, Navigate } from 'react-router-dom';
 import '../teacher-dashboard.css';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../state/AuthContext';
-import type { AppRole } from '../types';
+import { TEACHING_ROLES } from '../types';
 
 type ClassStatus = 'planned' | 'active' | 'completed' | 'cancelled';
 type EnrollmentStatus = 'active' | 'paused' | 'completed' | 'cancelled';
@@ -56,7 +56,7 @@ type StudentProgressRow = {
   last_learning_activity: string | null;
 };
 
-const TEACHING_ROLES = new Set<AppRole>(['pengajar', 'administrator', 'manager', 'co_founder', 'founder']);
+
 
 const CLASS_STATUS_LABEL: Record<ClassStatus, string> = {
   planned: 'Direncanakan',
@@ -303,11 +303,16 @@ export function TeacherDashboardPage() {
         <div>
           <p className="eyebrow">PENGAJAR KOJAC</p>
           <h1 className="title-icon"><LayoutDashboard/>Dashboard Pengajar</h1>
-          <p>Pantau kelas yang Anda ajar dan progress belajar siswa tanpa mengubah data pembelajaran mereka.</p>
+          <p>Pilih kelas untuk melihat aktivitas dan perkembangan belajar siswa.</p>
         </div>
-        <Link className="teacher-dashboard-secondary-link" to="/kelas-mengajar">
-          <School size={16}/> Kelas Mengajar
-        </Link>
+        <nav className="teacher-dashboard-shortcuts" aria-label="Akses pengajar">
+          <Link className="teacher-dashboard-secondary-link" to="/kelas-mengajar">
+            <School size={16}/> Kelas Mengajar
+          </Link>
+          <Link className="teacher-dashboard-primary-link" to="/pengajar/monitoring">
+            <BarChart3 size={16}/> Monitoring Akademik
+          </Link>
+        </nav>
       </header>
 
       <section className="teacher-dashboard-summary-grid" aria-label="Ringkasan pengajar">

@@ -8,6 +8,8 @@ export type AppRole =
   | 'co_founder'
   | 'founder';
 
+export const TEACHING_ROLES = new Set<AppRole>(['pengajar', 'administrator', 'manager', 'co_founder', 'founder']);
+
 export const APP_ROLE_RANK: Record<AppRole, number> = {
   umum: 0,
   siswa: 1,
