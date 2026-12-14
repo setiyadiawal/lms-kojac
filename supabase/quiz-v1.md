@@ -42,3 +42,18 @@ Ketiga migrasi kuis sudah diterapkan di Supabase KOJAC. Jangan menjalankan ulang
 ### Pemulihan
 
 Kembalikan UI ke versi 99513e5 jika dibutuhkan. Untuk membatalkan hanya analisis, gunakan migrasi pemulihan baru yang menyalin definisi fungsi dari 20261214140919_kojac_quiz_option_d.sql setelah memeriksa tidak ada perubahan fungsi lain yang lebih baru. Pastikan nilai lama tetap sama dan list siswa tetap tidak memuat kunci. Tidak perlu menghapus tabel atau hasil.
+
+## Monitoring Akademik · Kuis kelas
+
+Migrasi 20261214151923 sudah diterapkan. Fungsi get_my_class_quiz_history memakai aturan penugasan pengajar dan kelas aktif yang sama dengan monitoring kosakata. Data hanya mencakup peserta aktif saat laporan dibuka. Rekap Tugas dapat berbeda karena juga menyimpan hasil peserta lama. Nomor soal yang salah dikirim sebagai indeks mulai nol, tanpa kunci atau pilihan siswa.
+
+Gunakan pola judul “Bab 24 · Nama materi”. Pengelompokan berdasarkan awalan judul bersifat perkiraan. Gunakan judul tanpa awalan tersebut untuk kuis lintas bab. Kuis tanpa penanda tetap muncul dalam riwayat. Rerata dibulatkan dari semua nilai terkirim dalam satu bab, termasuk nilai nol. Bahan Zoom mengambil soal dengan jumlah salah tertinggi dari kuis dengan kiriman terbaru yang memiliki kesalahan dalam filter. Jika seri, nomor terkecil muncul lebih dahulu. Periksa tanggal sebelum memutuskan pembahasan.
+
+Verifikasi di kelas uji dengan dua peserta bernama sama, satu peserta nonaktif, nilai nol, kuis terbuka dan kuis ditutup. Cocokkan ID dan waktu kiriman WIB. Uji penolakan pengajar kelas berbeda, pengganti di luar masa tugas, akun diblokir dan siswa. Pastikan akun anonim tidak memiliki EXECUTE. Jalankan node --test scripts/quiz-history.test.mjs dan uji perpindahan kelas, data kosong serta coba lagi setelah koneksi gagal.
+
+Untuk pemulihan, kembalikan antarmuka ke a15c976 terlebih dahulu. Jika fungsi baca perlu dicabut, jalankan dengan izin produksi dalam satu transaksi. Tidak ada perubahan pada hasil atau soal.
+
+BEGIN;
+DROP FUNCTION public.get_my_class_quiz_history(uuid);
+DROP FUNCTION private.get_my_class_quiz_history(uuid);
+COMMIT;

@@ -1,0 +1,26 @@
+.mq-switch {display:inline-flex; gap:4px; padding:4px; background:var(--soft); border-radius:12px; margin:12px 0 18px}
+.mq-switch button {border:1px solid transparent; background:transparent; color:var(--maroon); font-size:14px; font-weight:700; padding:10px 16px; border-radius:9px}
+.ma .mq-switch button[aria-pressed=true] {background:var(--maroon); color:var(--white)}
+.mq-filters {display:grid; grid-template-columns:2fr 1fr; gap:12px; margin-bottom:16px}
+.mq-filters label {display:grid; gap:5px; font-weight:700; font-size:13px; min-width:0}
+.mq-filters select {background:var(--white); border:1px solid var(--line); color:var(--ink); padding:10px; border-radius:10px; font-size:15px; min-width:0; width:100%; min-height:44px}
+.mq .panel {padding:16px; font-size:14px}
+.mq-focus strong,.mq-chapters strong {display:block; font-size:18px; margin:6px 0}
+.mq-focus .eyebrow {margin-top:0}
+.mq-chapters {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr)); gap:10px; margin-top:12px}
+.mq-chapters strong,.mq details strong {color:var(--maroon)}
+.mq details {margin-top:10px}
+.mq summary {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.mq summary span {flex:1 1 160px}
+.mq summary::after {content:'+'; color:var(--maroon); font-size:19px}
+.mq details[open] summary::after {content:'−'}
+.mq summary small {margin-bottom:0}
+.mq ul {list-style:none; margin:0; padding:0}
+.mq li {border-top:1px solid var(--line); padding:10px 0}
+@container (max-width:560px) {
+  .mq-filters {grid-template-columns:minmax(0,1fr)}
+  .mq-filters select {font-size:16px}
+  .mq .panel {padding:13px}
+}
+
+.ma .ma-top .ma-tools:has(> label:only-of-type) {grid-template-columns:minmax(0,240px) 44px}

@@ -5,6 +5,7 @@ import { labels } from './model';
 import { supabase } from '../../lib/supabase';
 import { summarize, type Reviews, type Word } from './model';
 import './monitoring.css';
+import { QuizHistoryPanel } from './QuizHistoryPanel';
 
 const date = new Intl.DateTimeFormat('id-ID', {
   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta',
@@ -26,6 +27,7 @@ export function Monitoring() {
   const requestedClass = useLocation().state?.classId;
   const [group, setGroup] = useState<string>(typeof requestedClass === 'string' ? requestedClass : '');
   const [chapter, setChapter] = useState(24);
+  const [quizMode, setQuizMode] = useState(false);
   const [load, setLoad] = useState<'loading'|'ready'|'error'>('loading');
   const [revision, setRevision] = useState(0);
   const retry = () => { setLoad('loading'); setRevision(n => n+1); };
@@ -39,7 +41,7 @@ export function Monitoring() {
         supabase.rpc('get_vocabulary_chapter_summaries').abortSignal(signal),
       ]);
       if (signal.aborted) return;
-      if (groups.error || catalog.error) throw new Error('options');
+      if (groups.error) throw new Error('options');
       const active = ((groups.data ?? []) as ClassOption[]).filter(c => c.class_status === 'active');
       const numbers = ((catalog.data ?? []) as {chapter_number:number}[])
         .map(row => Number(row.chapter_number)).filter(n => Number.isInteger(n) && n > 0).sort((a,b)=>a-b);
@@ -56,8 +58,7 @@ export function Monitoring() {
 
   if (load === 'loading') return <div className="ma-wait" role="status">Memuat kelas dan materi...</div>;
   if (load === 'error') return <p role="alert">Gagal memuat kelas atau materi. <button onClick={retry}>Coba lagi</button></p>;
-  if (!classes.length || !chapters.length) return <p role="status">{!classes.length ?
-    'Belum ada kelas aktif dalam penugasan Anda.' : 'Belum ada bab kosakata terbit.'} <button onClick={retry}>Muat ulang</button></p>;
+  if (!classes.length) return <p role="status">Belum ada kelas aktif dalam penugasan Anda. <button onClick={retry}>Muat ulang</button></p>;
   return <div className="page ma">
     <header className="ma-top">
       <div>
@@ -68,13 +69,19 @@ export function Monitoring() {
         <label><Users size={16}/>Kelas<select value={group} onChange={e => setGroup(e.target.value)}>
           {classes.map(c=><option key={c.class_id} value={c.class_id}>{c.class_name}</option>)}
         </select><ChevronDown size={15}/></label>
-        <label><BookOpen size={16}/>Materi<select value={chapter} onChange={e => setChapter(Number(e.target.value))}>
+        {!quizMode && chapters.length>0 && <label><BookOpen size={16}/>Materi<select value={chapter} onChange={e => setChapter(Number(e.target.value))}>
           {chapters.map(n=><option key={n} value={n}>Bab {n}</option>)}
-        </select><ChevronDown size={15}/></label>
+        </select><ChevronDown size={15}/></label>}
         <button type="button" className="ma-refresh" onClick={retry} title="Muat ulang" aria-label="Muat ulang"><RefreshCw size={17}/></button>
       </div>
     </header>
-    <LiveReport key={group + ':' + chapter} group={group} chapter={chapter} retry={retry}/>
+    <div className="mq-switch" role="group" aria-label="Jenis monitoring">
+      <button aria-pressed={!quizMode} onClick={()=>setQuizMode(false)}>Kosakata</button>
+      <button aria-pressed={quizMode} onClick={()=>setQuizMode(true)}>Kuis kelas</button>
+    </div>
+    {quizMode ? <QuizHistoryPanel key={group} group={group}/> : chapters.length ?
+      <LiveReport key={group + ':' + chapter} group={group} chapter={chapter} retry={retry}/> :
+      <p role="status">Daftar bab kosakata tidak tersedia. <button onClick={retry}>Muat ulang</button></p>}
   </div>;
 }
 
