@@ -23,6 +23,7 @@ import {
   type AssignmentPhoto,
 } from '../features/assignments/assignmentPhotos';
 import { supabase } from '../lib/supabase';
+import { QuizPanel } from './QuizPanel';
 import { useAuth } from '../state/AuthContext';
 
 type AssignmentStatus = 'published' | 'closed';
@@ -237,6 +238,7 @@ export function StudentAssignmentsPage() {
         </div>
       </header>
 
+      <QuizPanel />
       <section className="assignment-summary-grid" aria-label="Ringkasan tugas">
         <div className="assignment-summary-card">
           <Clock3 size={20}/>

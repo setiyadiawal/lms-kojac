@@ -1,0 +1,13 @@
+.quiz-panel { display:grid; gap:10px; padding:18px; min-width:0; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere; }
+.quiz-panel small { color:var(--muted); }
+.quiz-line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.quiz-panel details { border-top:1px solid var(--line); padding-top:10px; }
+.quiz-panel summary { color:var(--maroon); font-weight:700; cursor:pointer; font-size:14px; }
+.quiz-panel details[open] > * { margin-bottom:10px; }
+.quiz-panel form, .quiz-panel fieldset { display:grid; gap:10px; min-width:0; }
+.quiz-panel fieldset { margin:0; padding:12px; border:1px solid var(--line); border-radius:12px; }
+.quiz-panel legend { max-width:100%; font-weight:700; }
+.quiz-panel input:not([type=radio]), .quiz-panel select { box-sizing:border-box; min-width:0; width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); color:var(--ink); background:var(--white); }
+.quiz-panel input[type=radio] { width:auto; accent-color:var(--maroon); }
+.quiz-panel label { min-width:0; cursor:pointer; padding-block:5px; }
+.quiz-panel [role=status]:empty { display:none; }

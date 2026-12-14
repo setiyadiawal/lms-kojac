@@ -20,6 +20,7 @@ import {
 } from '../features/assignments/assignmentPhotos';
 import { AssignmentImageViewer } from '../features/assignments/AssignmentImageViewer';
 import { supabase } from '../lib/supabase';
+import { QuizPanel } from './QuizPanel';
 import { useAuth } from '../state/AuthContext';
 import type { AppRole } from '../types';
 
@@ -427,6 +428,7 @@ export function TeacherAssignmentsPage() {
             </select>
           </section>
 
+          {selectedClassId && <QuizPanel key={selectedClassId} classId={selectedClassId} />}
           <section className="assignment-summary-grid teacher">
             <div className="assignment-summary-card">
               <FileText size={20}/><div><strong>{summary.total}</strong><span>Total Tugas</span></div>
