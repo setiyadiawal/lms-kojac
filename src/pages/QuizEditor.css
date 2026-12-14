@@ -1,0 +1,24 @@
+.qb-library,.qb-save {
+  margin-top:14px; padding:16px; border:1px solid var(--line); border-radius:15px;
+  display:grid; gap:10px; grid-template-columns:minmax(0,1fr); background:var(--cream);
+}
+.qb-library h3 {display:flex; align-items:center; gap:8px; font-size:18px; margin:0}
+.qb-library h3 svg {color:var(--maroon)}
+.qb-tabs {display:flex; flex-wrap:wrap; gap:4px; padding:4px; background:var(--soft); border-radius:12px}
+.qb-tabs button {min-height:40px; flex:1; border:none; border-radius:9px; background:transparent; color:var(--muted); font-size:13px; font-weight:700}
+.qb-tabs button[aria-pressed=true] {background:var(--white); color:var(--maroon)}
+.qb-filters {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr)); gap:10px}
+.qb-list {max-height:340px; overflow:auto; background:var(--white); border:1px solid var(--line); border-radius:12px}
+.qb-list article {padding:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.qb-list article+article {border-top:1px solid var(--line)}
+.qb-list article div {flex:1 1 220px; display:grid; min-width:0; gap:5px; line-height:1.45}
+.qb-list article button {min-height:42px}
+.qb-save {margin:0}
+.qb-save .quiz-grid {margin:0}
+.quiz-editor .quiz-line>label {flex:1 1 134px}
+.quiz-editor .quiz-line>button {min-height:42px}
+@media(max-width:600px){
+  .qb-library,.qb-save {padding:10px}
+  .qb-tabs button {font-size:12px; padding:5px 2px}
+  .qb-list article button,.quiz-editor form .quiz-line>button {width:100%}
+}

@@ -1,7 +1,8 @@
-import { BookOpenCheck, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Plus, RefreshCw } from 'lucide-react';
+import { BookOpenCheck, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import './QuizPanel.css';
+import { QuizEditor } from './QuizEditor';
 
 const letters = ['A','B','C','D'];
 
@@ -17,7 +18,6 @@ export function QuizPanel({ classId }: { classId?: string }) {
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(true);
   const [message, setMessage] = useState('');
-  const [count, setCount] = useState(1);
   const [draft, setDraft] = useState(0);
   const refresh = () => setRevision(v => v + 1);
 
@@ -48,7 +48,6 @@ export function QuizPanel({ classId }: { classId?: string }) {
       if (error) throw error;
       if (op === 'publish') {
         setDraft(v => v + 1);
-        setCount(1);
       }
       if (op === 'submit') {
         setList(current => current.map(q => q.id === payload.id ? {...q, score: data} : q));
@@ -67,40 +66,10 @@ export function QuizPanel({ classId }: { classId?: string }) {
         onClick={() => { setMessage(''); refresh(); }}><RefreshCw size={15}/>Muat ulang</button>
     </div>
     <small>Nilai kuis terpisah dari rekap tugas di bawah.</small>
-    {classId && <details className="quiz-editor" key={draft}>
-      <summary><Plus size={18}/>Buat kuis pilihan ganda</summary>
-      <form onSubmit={event => {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        const read = (key: string) => String(form.get(key) ?? '').trim();
-        const questions = Array.from({length: count}, (_, i) => ({
-          prompt: read('q'+i), options: letters.map((_,j) => read(i+'-'+j)).filter((value,j) => j < 3 || value !== '')
-        }));
-        if (!read('title') || questions.some((q,i) => Number(read('key'+i)) >= q.options.length || !q.prompt || q.options.includes('') || new Set(q.options).size !== q.options.length)) {
-          setMessage('Isi judul, pertanyaan, dan pilihan A–C. Pastikan semua pilihan berbeda dan isi D jika dipilih sebagai kunci.');
-          return;
-        }
-        if (window.confirm('Terbitkan kuis ke kelas ini sekarang? Soal dan kunci tidak bisa diubah setelah terbit.'))
-          void save('publish', { title: read('title'), questions, answers: questions.map((_,i) => Number(read('key'+i))) });
-      }}>
-        <label>Judul kuis<input required name="title" maxLength={120} placeholder="Kosakata Bab 24" /></label>
-        {Array.from({length: count}, (_,i) => <fieldset key={i}>
-          <legend>Soal {i+1}</legend>
-          <label>Pertanyaan<input required aria-label="Pertanyaan" name={'q'+i} maxLength={300} placeholder="Tulis pertanyaan" /></label>
-          <div className="quiz-grid">{letters.map((letter,j) => <label key={j}>Pilihan {letter}{j === 3 && ' (opsional)'}<input required={j < 3} aria-label={'Pilihan '+letter}
-            placeholder={'Pilihan '+letter+(j === 3 ? ' (opsional)' : '')} maxLength={120} name={i+'-'+j} /></label>)}</div>
-          <label>Kunci jawaban<select name={'key'+i} required defaultValue="">
-            <option value="" disabled>Pilih kunci</option>
-            {letters.map((letter,j) => <option key={j} value={j}>{letter}</option>)}
-          </select></label>
-        </fieldset>)}
-        <div className="quiz-line">
-          {count < 10 && <button disabled={busy} type="button" className="assignment-secondary-button" onClick={() => setCount(count+1)}>Tambah soal</button>}
-          {count > 1 && <button disabled={busy} type="button" className="assignment-secondary-button" onClick={() => setCount(count-1)}>Hapus soal terakhir</button>}
-          <button disabled={busy} className="assignment-primary-button">Terbitkan kuis</button>
-        </div>
-      </form>
-    </details>}
+    {classId && <QuizEditor key={classId+':'+draft} classId={classId} quizzes={list} busy={busy}
+      publish={(title,items)=>void save('publish',{
+        title,questions:items.map(({prompt,options})=>({prompt,options})),answers:items.map(q=>q.keyIndex)
+      })}/>}
     {!busy && !message && !list.length && <small>Belum ada kuis.</small>}
     {list.map(q => <details className="quiz-card" key={q.id}>
       <summary>
