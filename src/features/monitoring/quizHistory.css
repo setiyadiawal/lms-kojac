@@ -1,26 +1,62 @@
-.mq-switch {display:inline-flex; gap:4px; padding:4px; background:var(--soft); border-radius:12px; margin:12px 0 18px}
-.mq-switch button {border:1px solid transparent; background:transparent; color:var(--maroon); font-size:14px; font-weight:700; padding:10px 16px; border-radius:9px}
-.ma .mq-switch button[aria-pressed=true] {background:var(--maroon); color:var(--white)}
-.mq-filters {display:grid; grid-template-columns:2fr 1fr; gap:12px; margin-bottom:16px}
-.mq-filters label {display:grid; gap:5px; font-weight:700; font-size:13px; min-width:0}
-.mq-filters select {background:var(--white); border:1px solid var(--line); color:var(--ink); padding:10px; border-radius:10px; font-size:15px; min-width:0; width:100%; min-height:44px}
-.mq .panel {padding:16px; font-size:14px}
-.mq-focus strong,.mq-chapters strong {display:block; font-size:18px; margin:6px 0}
-.mq-focus .eyebrow {margin-top:0}
-.mq-chapters {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr)); gap:10px; margin-top:12px}
-.mq-chapters strong,.mq details strong {color:var(--maroon)}
-.mq details {margin-top:10px}
-.mq summary {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
-.mq summary span {flex:1 1 160px}
-.mq summary::after {content:'+'; color:var(--maroon); font-size:19px}
-.mq details[open] summary::after {content:'−'}
-.mq summary small {margin-bottom:0}
-.mq ul {list-style:none; margin:0; padding:0}
-.mq li {border-top:1px solid var(--line); padding:10px 0}
-@container (max-width:560px) {
-  .mq-filters {grid-template-columns:minmax(0,1fr)}
-  .mq-filters select {font-size:16px}
-  .mq .panel {padding:13px}
-}
-
 .ma .ma-top .ma-tools:has(> label:only-of-type) {grid-template-columns:minmax(0,240px) 44px}
+.mq-switch {display:flex; gap:16px; margin:18px 0; border-bottom:1px solid var(--line)}
+.mq-switch button {
+  display:flex; align-items:center; justify-content:center; gap:7px; background:transparent;
+  color:var(--muted); border:0; border-bottom:3px solid transparent;
+  font-size:14px; font-weight:700; padding:10px 12px; min-height:44px;
+}
+.ma .mq-switch button[aria-pressed=true],.ma .mq-switch button:hover {color:var(--maroon); border-color:var(--maroon)}
+.mq-filters {display:grid; grid-template-columns:2fr 1fr; gap:12px; margin-bottom:16px}
+.mq-filters label {position:relative; display:grid; gap:5px; font-weight:700; font-size:12px; min-width:0}
+.mq-filters svg {position:absolute; bottom:14px; left:13px; color:var(--maroon); pointer-events:none}
+.mq-filters svg:last-child {right:12px; left:auto}
+.mq-filters select,.mq-error button {
+  appearance:none; background:var(--white); border:1px solid var(--line); color:var(--ink);
+  padding:0 36px; border-radius:10px; font:inherit; font-size:13px; min-width:0;
+  text-overflow:ellipsis; width:100%; height:44px; cursor:pointer;
+}
+.mq-error button {padding:0 14px; width:auto; color:var(--maroon); font-weight:700}
+.mq-summary {flex:1; min-width:0}
+.mq-focus .ma-aside strong {display:block; margin-top:6px; font-size:15px}
+.mq-focus .ma-aside p:last-child {font-size:12px; margin-top:10px}
+.mq h2 svg,.mq-history summary svg {color:var(--maroon); flex-shrink:0}
+.mq-chapters {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:12px; margin-bottom:9px}
+.mq-chapters article {
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; padding:16px;
+  background:var(--white); border:1px solid var(--line); border-radius:15px; font-size:14px;
+}
+.mq-chapters small,.mq-history summary small {margin:3px 0 0}
+.mq-chapters strong {font-size:22px; color:var(--maroon)}
+.mq-chapters strong span {font-size:12px; color:var(--muted); font-weight:600}
+.mq-chapters .ma-track {grid-column:1/-1; margin:0; max-width:none; width:100%}
+.mq-history details {border-top:1px solid var(--line)}
+.ma .mq-history summary {
+  display:grid; grid-template-columns:36px minmax(0,1fr) auto 18px; gap:12px;
+  align-items:center; padding:15px 21px; font-size:14px; list-style:none;
+}
+.mq-history summary::-webkit-details-marker {display:none}
+.mq-history summary:focus-visible {outline-offset:-3px}
+.mq-history summary:hover,.mq-history details[open] summary {background:var(--cream)}
+.mq-history details[open] summary>svg {transform:rotate(180deg)}
+.mq-history summary strong {font-size:13px; color:var(--maroon)}
+.mq-icon {display:grid; place-items:center; background:var(--soft); border-radius:10px; width:36px; height:36px}
+.mq-review {padding:8px 22px 12px 69px}
+.mq-review ul {list-style:none; margin:0; padding:0}
+.mq-review li {border-top:1px solid var(--line); padding:10px 0; line-height:1.65}
+@container (max-width:665px) {
+  .mq-switch {gap:4px; margin:12px 0}
+  .mq-switch button {flex:1; font-size:13px; padding:8px 2px}
+  .mq-filters {grid-template-columns:minmax(0,1fr) minmax(118px,38%); gap:8px}
+  .mq-filters label svg:first-child {display:none}
+  .mq-filters select {padding:0 28px 0 10px}
+  .mq-filters svg:last-child {right:8px}
+  .mq-chapters {grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr)); gap:8px}
+  .mq-chapters article {grid-template-columns:1fr; gap:4px; padding:12px}
+  .ma .mq-history summary {grid-template-columns:36px minmax(0,1fr) 18px; padding:14px; gap:6px 10px}
+  .mq-history summary strong {grid-column:2}
+  .mq-history summary>svg {grid-column:3; grid-row:1}
+  .mq-review {padding:8px 14px}
+}
+@container (max-width:345px) {
+  .mq-filters {grid-template-columns:minmax(0,1fr)}
+}

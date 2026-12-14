@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import { BarChart3, BookOpen, Users, RefreshCw, ChevronDown, ArrowLeft, Clock3, ListFilter, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { BarChart3, BookOpenCheck, BookOpen, Users, RefreshCw, ChevronDown, ArrowLeft, Clock3, ListFilter, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { labels } from './model';
 import { supabase } from '../../lib/supabase';
 import { summarize, type Reviews, type Word } from './model';
@@ -76,8 +76,8 @@ export function Monitoring() {
       </div>
     </header>
     <div className="mq-switch" role="group" aria-label="Jenis monitoring">
-      <button aria-pressed={!quizMode} onClick={()=>setQuizMode(false)}>Kosakata</button>
-      <button aria-pressed={quizMode} onClick={()=>setQuizMode(true)}>Kuis kelas</button>
+      <button aria-pressed={!quizMode} onClick={()=>setQuizMode(false)}><BookOpen size={16}/>Kosakata</button>
+      <button aria-pressed={quizMode} onClick={()=>setQuizMode(true)}><BookOpenCheck size={16}/>Kuis kelas</button>
     </div>
     {quizMode ? <QuizHistoryPanel key={group} group={group}/> : chapters.length ?
       <LiveReport key={group + ':' + chapter} group={group} chapter={chapter} retry={retry}/> :
