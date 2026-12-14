@@ -234,7 +234,7 @@ export function StudentAssignmentsPage() {
         <div>
           <p className="eyebrow">SISWA KOJAC</p>
           <h1 className="title-icon"><FileText/>Tugas Saya</h1>
-          <p>Kirim jawaban teks atau foto, lalu pantau status, nilai, dan feedback pengajar.</p>
+          <p>Kerjakan kuis, kirim tugas teks atau foto, dan lihat hasilnya.</p>
         </div>
       </header>
 
