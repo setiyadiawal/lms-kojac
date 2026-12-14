@@ -36,13 +36,13 @@
 }
 .quiz-steps button:hover,.quiz-steps button:has(svg) {background:var(--soft)}
 .quiz-steps button[aria-current] {background:var(--maroon); color:var(--white); border-color:var(--maroon)}
-.quiz-attempt progress {
+:is(.quiz-attempt,.quiz-breakdown) progress {
   appearance:none; width:100%; height:6px; border:0; border-radius:6px; overflow:hidden;
   background:var(--soft); accent-color:var(--maroon);
 }
-.quiz-attempt progress::-webkit-progress-bar {background:var(--soft)}
-.quiz-attempt progress::-webkit-progress-value {background:var(--maroon)}
-.quiz-attempt progress::-moz-progress-bar {background:var(--maroon)}
+:is(.quiz-attempt,.quiz-breakdown) progress::-webkit-progress-bar {background:var(--soft)}
+:is(.quiz-attempt,.quiz-breakdown) progress::-webkit-progress-value {background:var(--maroon)}
+:is(.quiz-attempt,.quiz-breakdown) progress::-moz-progress-bar {background:var(--maroon)}
 .quiz-panel fieldset {margin:0; padding:0; min-width:0; border:0}
 .quiz-panel legend {max-width:100%; font-weight:700; padding:0; line-height:1.6; font-size:17px; margin-bottom:16px}
 .quiz-panel legend span {display:block; margin-bottom:6px}
@@ -78,3 +78,23 @@
   .quiz-attempt .quiz-line > button {flex:1; padding:10px 6px; gap:3px; min-height:44px}
   .quiz-editor input,.quiz-editor select {font-size:16px}
 }
+
+.quiz-analysis,.quiz-insight {display:grid; grid-template-columns:minmax(0,1fr); gap:8px}
+.quiz-insight {background:var(--cream); border-radius:12px; padding:16px; margin-bottom:6px; line-height:1.5}
+.quiz-insight strong {font-size:17px}
+.quiz-breakdown {border:1px solid var(--line); border-radius:12px; min-width:0}
+.quiz-panel .quiz-breakdown > summary {
+  display:grid; gap:8px; padding:14px; background:var(--white); border-radius:12px;
+  line-height:1.55; border-bottom:0;
+}
+.quiz-panel .quiz-breakdown > summary:hover {background:var(--cream)}
+.quiz-panel .quiz-breakdown .quiz-line {border:0; padding:0; gap:6px}
+.quiz-panel .quiz-breakdown:not([open]) .quiz-action svg {transform:none}
+.quiz-breakdown ul {padding:0 14px 14px; margin:0; list-style:none}
+.quiz-breakdown li {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center;
+  border-top:1px solid var(--line); padding:12px 8px; line-height:1.5;
+}
+.quiz-breakdown li strong {font-size:12px}
+.quiz-breakdown progress {grid-column:1/-1}
+.quiz-breakdown .quiz-key {color:var(--maroon); background:var(--cream)}

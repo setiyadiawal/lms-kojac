@@ -8,6 +8,7 @@ const letters = ['A','B','C','D'];
 type Question = { prompt: string; options: string[] };
 type Quiz = {
   id: string; title: string; questions: Question[]; closed: boolean;
+  analysis?: {keyIndex: number; counts: number[]}[];
   className?: string; score?: number | null; results?: {name: string; score: number}[];
 };
 
@@ -114,6 +115,7 @@ export function QuizPanel({ classId }: { classId?: string }) {
         </span>
       </summary>
       {classId ? <div className="quiz-results">
+        <QuestionAnalysis quiz={q}/>
         <strong>Hasil siswa</strong>
         {q.results?.map((r,i) => <div className="quiz-line" key={i}>{r.name}<strong>{r.score}/100</strong></div>)}
         {!q.results?.length && <small>Belum ada jawaban masuk.</small>}
@@ -125,6 +127,52 @@ export function QuizPanel({ classId }: { classId?: string }) {
       <QuizAttempt quiz={q} busy={busy} onSend={answers => void save('submit',{id:q.id, answers})}/>}
     </details>)}
     <div role="status">{busy ? 'Memproses kuis…' : message}</div>
+  </section>;
+}
+
+function QuestionAnalysis({quiz}: {quiz: Quiz}) {
+  const total = quiz.results?.length ?? 0;
+  const stats = quiz.analysis;
+  if (!total) return <div className="quiz-insight">
+    <strong>Analisis per soal</strong>
+    <small>Setelah ada jawaban masuk, pilih Muat ulang untuk melihat soal yang perlu dibahas.</small>
+  </div>;
+  if (!stats || stats.length !== quiz.questions.length || stats.some(({counts,keyIndex},i) =>
+    counts.length !== quiz.questions[i].options.length || counts[keyIndex] == null ||
+    counts.reduce((sum,n) => sum+n,0) !== total
+  )) return <small>Analisis belum tersedia. Muat ulang untuk mencoba lagi.</small>;
+
+  const rows = stats.map(({counts,keyIndex},i) => ({
+    i, counts, keyIndex, wrong: total - counts[keyIndex], question: quiz.questions[i]
+  })).sort((a,b) => b.wrong - a.wrong || a.i - b.i);
+  const highest = rows[0].wrong;
+  const focus = rows.filter(row => row.wrong === highest).map(row => row.i+1);
+  return <section className="quiz-analysis" aria-label="Analisis per soal">
+    <div className="quiz-insight">
+      <span className="eyebrow">BAHAN ZOOM</span>
+      <strong>{highest ? 'Bahas soal ' + focus.join(', ') : 'Semua jawaban yang masuk benar'}</strong>
+      {highest > 0 && <span>{highest} dari {total} respons salah {focus.length > 1 ? 'pada tiap soal tersebut' : 'pada soal ini'}.</span>}
+      <small>Hanya menghitung {total} respons terkirim. Siswa yang belum menjawab tidak dihitung.</small>
+    </div>
+    <strong>Analisis per soal</strong>
+    <small>Diurutkan dari jumlah salah terbanyak. Buka soal untuk melihat pilihan siswa.</small>
+    {rows.map(({i,counts,keyIndex,wrong,question}) =>
+      <details key={i} className="quiz-breakdown">
+        <summary>
+          <span className="quiz-line"><strong>Soal {i+1}</strong>
+            <span className="quiz-action">{total-wrong} benar · {wrong} salah <ChevronDown size={16} aria-hidden="true"/></span>
+          </span>
+          <span>{question.prompt}</span>
+        </summary>
+        <ul>
+          {question.options.map((option,j) => <li key={j} className={keyIndex === j ? 'quiz-key' : undefined}>
+            <span><b>{letters[j]}.</b> {option} {keyIndex === j && <b> · Kunci</b>}</span>
+            <strong>{counts[j]} dari {total}</strong>
+            <progress aria-label={'Pemilih opsi '+letters[j]} max={total} value={counts[j]}/>
+          </li>)}
+        </ul>
+      </details>
+    )}
   </section>;
 }
 
