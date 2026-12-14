@@ -1,4 +1,5 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CalendarDays,
@@ -122,6 +123,10 @@ function displayName(row: SubmissionRow) {
 export function TeacherAssignmentsPage() {
   const { role, loading: authLoading } = useAuth();
   const [classes, setClasses] = useState<TeachingClassRow[]>([]);
+  const taskRequest = useRef(0);
+  const submissionRequest = useRef(0);
+  const request = useLocation().state;
+  const requestedClass = request?.classId;
   const [selectedClassId, setSelectedClassId] = useState('');
   const [assignments, setAssignments] = useState<TeacherAssignmentRow[]>([]);
   const [selectedAssignmentId, setSelectedAssignmentId] = useState<string | null>(null);
@@ -163,13 +168,14 @@ export function TeacherAssignmentsPage() {
     setClasses(rows);
     setSelectedClassId((current) => {
       if (current && rows.some((row) => row.class_id === current)) return current;
+      if (rows.some(row => row.class_id === requestedClass)) return requestedClass;
       return rows.find((row) => row.class_status === 'active')?.class_id
         ?? rows.find((row) => row.class_status === 'planned')?.class_id
         ?? rows[0]?.class_id
         ?? '';
     });
     setLoading(false);
-  }, [role]);
+  }, [role, requestedClass]);
 
   const loadAssignments = useCallback(async (classId: string) => {
     if (!classId) {
@@ -177,6 +183,7 @@ export function TeacherAssignmentsPage() {
       return;
     }
 
+    const ticket = ++taskRequest.current;
     setAssignmentsLoading(true);
     setAssignmentsError(false);
 
@@ -184,6 +191,7 @@ export function TeacherAssignmentsPage() {
       p_class_id: classId,
     });
 
+    if (ticket !== taskRequest.current) return;
     if (error) {
       console.error('KOJAC teacher assignments load failed', error);
       setAssignments([]);
@@ -197,6 +205,8 @@ export function TeacherAssignmentsPage() {
   }, []);
 
   const loadSubmissions = useCallback(async (assignmentId: string) => {
+    const ticket = ++submissionRequest.current;
+    setSubmissions([]);
     setSelectedAssignmentId(assignmentId);
     setSubmissionsLoading(true);
     setSubmissionsError(false);
@@ -207,6 +217,7 @@ export function TeacherAssignmentsPage() {
       p_assignment_id: assignmentId,
     });
 
+    if (ticket !== submissionRequest.current) return;
     if (error) {
       console.error('KOJAC assignment submissions load failed', error);
       setSubmissions([]);
@@ -237,7 +248,7 @@ export function TeacherAssignmentsPage() {
       }
     }));
 
-    setPhotosByStudent(Object.fromEntries(galleries));
+    if (ticket === submissionRequest.current) setPhotosByStudent(Object.fromEntries(galleries));
   }, []);
 
   useEffect(() => {
@@ -256,6 +267,15 @@ export function TeacherAssignmentsPage() {
       setFormMessage('');
     }
   }, [selectedClassId, loadAssignments]);
+
+  useEffect(() => {
+    if (loading || !selectedClassId || requestedClass !== selectedClassId) return;
+    if (request?.create) {
+      document.getElementById('assignment-title')?.focus();
+    } else {
+      document.getElementById('class-task-list')?.focus();
+    }
+  }, [request, requestedClass, selectedClassId, loading]);
 
   const summary = useMemo(() => ({
     total: assignments.length,
@@ -386,7 +406,18 @@ export function TeacherAssignmentsPage() {
             <select
               id="assignment-class"
               value={selectedClassId}
-              onChange={(event) => setSelectedClassId(event.target.value)}
+              disabled={savingAssignment || Boolean(savingReviewId)}
+              onChange={(event) => {
+                taskRequest.current++;
+                submissionRequest.current++;
+                setAssignments([]);
+                setAssignmentsLoading(true);
+                setSelectedAssignmentId(null);
+                setSubmissions([]);
+                setReviewDrafts({});
+                setImageViewer(null);
+                setSelectedClassId(event.target.value);
+              }}
             >
               {classes.map((row) => (
                 <option key={row.class_id} value={row.class_id}>
@@ -489,7 +520,7 @@ export function TeacherAssignmentsPage() {
             </form>
           </section>
 
-          <section className="teacher-assignment-list-section">
+          <section id="class-task-list" tabIndex={-1} className="teacher-assignment-list-section">
             <div className="assignment-section-heading">
               <div>
                 <p className="eyebrow">DAFTAR TUGAS</p>

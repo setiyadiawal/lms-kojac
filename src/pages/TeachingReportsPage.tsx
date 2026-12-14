@@ -291,31 +291,36 @@ export function TeachingReportsPage() {
     setLoading(true);
     setPageError('');
 
+    const ownClassesResult = await supabase.rpc('get_my_teaching_classes');
+    if (ownClassesResult.error) {
+      setPageError('Daftar kelas belum dapat dimuat.');
+      setLoading(false);
+      return;
+    }
+    const ownRows = (ownClassesResult.data ?? []) as TeachingClassRow[];
+    const ownContext = ownRows.find((row) => row.class_id === classId) ?? null;
+    if (!ownContext && !MANAGEMENT_ROLES.has(role)) {
+      setPageError('Kelas ini tidak termasuk dalam penugasan Anda.');
+      setLoading(false);
+      return;
+    }
+
     const classPromise = supabase
       .from('classes')
       .select('id,program_id,code,name,status,starts_on,ends_on,teacher_id')
       .eq('id', classId)
       .maybeSingle();
-    const ownClassesPromise = supabase.rpc('get_my_teaching_classes');
     const reportsPromise = MANAGEMENT_ROLES.has(role)
       ? supabase.rpc('get_class_teaching_reports', { p_class_id: classId })
       : supabase.rpc('get_my_teaching_reports', { p_class_id: classId });
 
-    const [classResult, ownClassesResult, reportsResult] = await Promise.all([
+    const [classResult, reportsResult] = await Promise.all([
       classPromise,
-      ownClassesPromise,
       reportsPromise,
     ]);
 
     if (classResult.error || !classResult.data) {
       console.error('KOJAC teaching report class context failed', classResult.error);
-      setPageError('Laporan belum dapat dimuat.');
-      setLoading(false);
-      return;
-    }
-
-    if (ownClassesResult.error) {
-      console.error('KOJAC teaching report own classes failed', ownClassesResult.error);
       setPageError('Laporan belum dapat dimuat.');
       setLoading(false);
       return;
@@ -339,8 +344,6 @@ export function TeachingReportsPage() {
       teacher_id: string | null;
     };
 
-    const ownRows = (ownClassesResult.data ?? []) as TeachingClassRow[];
-    const ownContext = ownRows.find((row) => row.class_id === classId) ?? null;
     let programCode: string | null = ownContext?.program_code ?? null;
     let programName: string | null = ownContext?.program_name ?? null;
     let primaryTeacherName: string | null = ownContext?.primary_teacher_name ?? null;

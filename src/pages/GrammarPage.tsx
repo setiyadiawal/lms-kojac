@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -291,7 +292,12 @@ export function GrammarPage() {
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState<LevelFilter>('ALL');
   const [progressFilter, setProgressFilter] = useState<ProgressFilter>('all');
-  const [selectedPatternId, setSelectedPatternId] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const [selectedPatternId, setSelectedPatternId] = useState<string | null>(() => {
+    const chapter = Number(params.get('bab'));
+    return GRAMMAR_PATTERNS.filter(p => p.chapter === chapter)
+      .sort((a,b) => a.order-b.order)[0]?.id ?? null;
+  });
   const [srsReviewPatternIds, setSrsReviewPatternIds] = useState<string[] | null>(null);
   const grammarProgress = useGrammarProgress();
   const selectedPattern = selectedPatternId ? getGrammarPattern(selectedPatternId) : undefined;

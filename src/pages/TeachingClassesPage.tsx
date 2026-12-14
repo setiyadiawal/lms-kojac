@@ -270,6 +270,7 @@ export function TeachingClassesPage() {
   const [studentDetail, setStudentDetail] = useState<StudentDetailRow | null>(null);
   const [studentDetailLoading, setStudentDetailLoading] = useState(false);
   const [studentDetailError, setStudentDetailError] = useState(false);
+  const studentRequest = useRef(0);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const canTeach = Boolean(role && TEACHING_ROLES.has(role));
@@ -301,6 +302,7 @@ export function TeachingClassesPage() {
   }, [role]);
 
   const loadStudents = useCallback(async (classRow: TeachingClassRow) => {
+    const ticket = ++studentRequest.current;
     setSelectedClass(classRow);
     setSelectedStudent(null);
     setStudentDetail(null);
@@ -313,6 +315,7 @@ export function TeachingClassesPage() {
       p_class_id: classRow.class_id,
     });
 
+    if (ticket !== studentRequest.current) return;
     if (loadError) {
       console.error('KOJAC teaching class students load failed', loadError);
       setStudentsError(true);
@@ -326,6 +329,7 @@ export function TeachingClassesPage() {
 
   const loadStudentDetail = useCallback(async (row: TeachingStudentRow) => {
     if (!selectedClass) return;
+    const ticket = ++studentRequest.current;
     setSelectedStudent(row);
     setStudentDetail(null);
     setStudentDetailLoading(true);
@@ -336,6 +340,7 @@ export function TeachingClassesPage() {
       p_student_id: row.user_id,
     });
 
+    if (ticket !== studentRequest.current) return;
     if (loadError) {
       console.error('KOJAC class student detail load failed', loadError);
       setStudentDetailError(true);
@@ -350,6 +355,7 @@ export function TeachingClassesPage() {
   }, [selectedClass]);
 
   const backToStudentList = useCallback(() => {
+    studentRequest.current++;
     setSelectedStudent(null);
     setStudentDetail(null);
     setStudentDetailError(false);
@@ -357,6 +363,7 @@ export function TeachingClassesPage() {
   }, []);
 
   const closeStudents = useCallback(() => {
+    studentRequest.current++;
     setSelectedClass(null);
     setStudents([]);
     setStudentsError(false);

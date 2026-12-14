@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { BarChart3, BookOpen, Users, RefreshCw, ChevronDown, ArrowLeft, Clock3, ListFilter, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { labels } from './model';
@@ -22,7 +23,8 @@ type Snapshot = {
 export function Monitoring() {
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [chapters, setChapters] = useState<number[]>([]);
-  const [group, setGroup] = useState('');
+  const requestedClass = useLocation().state?.classId;
+  const [group, setGroup] = useState<string>(typeof requestedClass === 'string' ? requestedClass : '');
   const [chapter, setChapter] = useState(24);
   const [load, setLoad] = useState<'loading'|'ready'|'error'>('loading');
   const [revision, setRevision] = useState(0);

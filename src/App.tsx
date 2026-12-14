@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
-import { ProtectedRoute, RoleRoute } from './components/RouteGuards';
+import { ProtectedRoute, RoleRoute, TeacherRoute } from './components/RouteGuards';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { PendingPage } from './pages/PendingPage';
@@ -74,14 +74,16 @@ export default function App() {
       <Route path="tagihan-saya" element={<MyInvoicesPage />} />
       <Route path="invoice/:invoiceId" element={<InvoiceDetailPage />} />
       <Route path="rekaman-kelas" element={<ClassRecordingsPage />} />
-      <Route path="pengajar/upload-video" element={<UploadClassRecordingPage />} />
-      <Route path="pengajar/monitoring" element={<LazyModule><MonitoringPage /></LazyModule>} />
-      <Route path="pengajar/dashboard" element={<TeacherDashboardPage />} />
-      <Route path="pengajar/honor" element={<TeacherHonorPage />} />
-      <Route path="pengajar/laporan-bulanan" element={<TeacherMonthlyReportsPage />} />
-      <Route path="pengajar/tugas" element={<TeacherAssignmentsPage />} />
-      <Route path="kelas-mengajar" element={<TeachingClassesPage />} />
-      <Route path="kelas-mengajar/:classId/laporan" element={<TeachingReportsPage />} />
+      <Route element={<TeacherRoute />}>
+        <Route path="pengajar/upload-video" element={<UploadClassRecordingPage />} />
+        <Route path="pengajar/monitoring" element={<LazyModule><MonitoringPage /></LazyModule>} />
+        <Route path="pengajar/dashboard" element={<TeacherDashboardPage />} />
+        <Route path="pengajar/honor" element={<TeacherHonorPage />} />
+        <Route path="pengajar/laporan-bulanan" element={<TeacherMonthlyReportsPage />} />
+        <Route path="pengajar/tugas" element={<TeacherAssignmentsPage />} />
+        <Route path="kelas-mengajar" element={<TeachingClassesPage />} />
+        <Route path="kelas-mengajar/:classId/laporan" element={<TeachingReportsPage />} />
+      </Route>
       <Route path="kelas-live/:classId" element={<LazyModule><LiveClassroomPage /></LazyModule>} />
       <Route path="rekap-kelas" element={<ManagementClassRecapPage />} />
       <Route path="manajemen/dashboard" element={<RoleRoute minimum="administrator"><ManagementDashboardPage /></RoleRoute>} />

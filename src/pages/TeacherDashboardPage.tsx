@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ClassMeeting } from '../components/ClassMeeting';
+import { TeacherPreparation } from '../components/TeacherPreparation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   BarChart3,
@@ -156,7 +158,7 @@ function StudentProgressCard({ row }: { row: StudentProgressRow }) {
       <div className="teacher-student-overview">
         <div className="teacher-student-overall">
           <strong>{overall}%</strong>
-          <span>Overall Progress</span>
+          <span>Progres keseluruhan</span>
         </div>
         <div className="teacher-student-meta">
           <span><BookOpenCheck size={14}/>{row.modules_active} / 7 modul aktif</span>
@@ -186,6 +188,7 @@ function StudentProgressCard({ row }: { row: StudentProgressRow }) {
 
 export function TeacherDashboardPage() {
   const { role, loading: authLoading } = useAuth();
+  const progressRequest = useRef(0);
   const [classes, setClasses] = useState<TeachingClassRow[]>([]);
   const [selectedClassId, setSelectedClassId] = useState('');
   const [students, setStudents] = useState<StudentProgressRow[]>([]);
@@ -216,7 +219,8 @@ export function TeacherDashboardPage() {
     setClasses(rows);
     setSelectedClassId((current) => {
       if (current && rows.some((row) => row.class_id === current)) return current;
-      return rows.find((row) => row.class_status === 'active')?.class_id
+      return rows.find(row => row.class_status === 'active' && row.student_count_active > 0)?.class_id
+        ?? rows.find((row) => row.class_status === 'active')?.class_id
         ?? rows.find((row) => row.class_status === 'planned')?.class_id
         ?? rows[0]?.class_id
         ?? '';
@@ -225,6 +229,7 @@ export function TeacherDashboardPage() {
   }, [role]);
 
   const loadStudentProgress = useCallback(async (classId: string) => {
+    const request = ++progressRequest.current;
     if (!classId) {
       setStudents([]);
       return;
@@ -237,6 +242,7 @@ export function TeacherDashboardPage() {
       p_class_id: classId,
     });
 
+    if (request !== progressRequest.current) return;
     if (error) {
       console.error('Teacher dashboard student progress load failed', error);
       setStudents([]);
@@ -309,7 +315,7 @@ export function TeacherDashboardPage() {
           <Link className="teacher-dashboard-secondary-link" to="/kelas-mengajar">
             <School size={16}/> Kelas Mengajar
           </Link>
-          <Link className="teacher-dashboard-primary-link" to="/pengajar/monitoring">
+          <Link className="teacher-dashboard-primary-link" to="/pengajar/monitoring" state={{classId:selectedClass?.class_status === 'active' ? selectedClassId : undefined}}>
             <BarChart3 size={16}/> Monitoring Akademik
           </Link>
         </nav>
@@ -318,7 +324,7 @@ export function TeacherDashboardPage() {
       <section className="teacher-dashboard-summary-grid" aria-label="Ringkasan pengajar">
         <ClassSummaryCard icon={<School size={20}/>} value={activeClassCount} label="Kelas Aktif"/>
         <ClassSummaryCard icon={<CalendarDays size={20}/>} value={plannedClassCount} label="Kelas Direncanakan"/>
-        <ClassSummaryCard icon={<UsersRound size={20}/>} value={activeStudentEnrollments} label="Enrollment Siswa Aktif"/>
+        <ClassSummaryCard icon={<UsersRound size={20}/>} value={activeStudentEnrollments} label="Peserta aktif"/>
         <ClassSummaryCard icon={<FileText size={20}/>} value={classes.length} label="Total Kelas Saya"/>
       </section>
 
@@ -348,7 +354,7 @@ export function TeacherDashboardPage() {
             <div className="teacher-dashboard-section-heading">
               <div>
                 <p className="eyebrow">KELAS SAYA</p>
-                <h2>Pilih kelas untuk melihat progress siswa</h2>
+                <h2>Persiapan mengajar</h2>
               </div>
               <span>{classes.length} kelas</span>
             </div>
@@ -361,7 +367,13 @@ export function TeacherDashboardPage() {
                   role="tab"
                   aria-selected={selectedClassId === row.class_id}
                   className={selectedClassId === row.class_id ? 'is-active' : ''}
-                  onClick={() => setSelectedClassId(row.class_id)}
+                  onClick={() => {
+                    if (selectedClassId === row.class_id) return;
+                    progressRequest.current++;
+                    setStudents([]);
+                    setStudentsLoading(true);
+                    setSelectedClassId(row.class_id);
+                  }}
                 >
                   <span>{row.program_name || 'Program KOJAC'}</span>
                   <strong>{row.class_name}</strong>
@@ -388,20 +400,28 @@ export function TeacherDashboardPage() {
                 </span>
               </div>
 
+              {(selectedClass.class_status === 'active' || selectedClass.class_status === 'planned') && (
+                <>
+                <ClassMeeting key={selectedClass.class_id} id={selectedClass.class_id} from={selectedClass.starts_on} to={selectedClass.ends_on}/>
+                <TeacherPreparation key={selectedClass.class_id} id={selectedClass.class_id}
+                  management={role !== 'pengajar'} active={selectedClass.class_status === 'active'}/>
+                </>
+              )}
+
               <div className="teacher-dashboard-class-metrics">
                 <ClassSummaryCard
                   icon={<BarChart3 size={19}/>}
-                  value={studentsLoading ? '…' : `${averageProgress}%`}
-                  label="Rata-rata Progress"
+                  value={studentsError ? '-' : studentsLoading ? '…' : `${averageProgress}%`}
+                  label="Rata-rata progres"
                 />
                 <ClassSummaryCard
                   icon={<UsersRound size={19}/>}
-                  value={studentsLoading ? '…' : students.length}
-                  label="Siswa dalam Scope"
+                  value={studentsError ? '-' : studentsLoading ? '…' : students.length}
+                  label="Siswa terdaftar"
                 />
                 <ClassSummaryCard
                   icon={<Clock3 size={19}/>}
-                  value={studentsLoading ? '…' : recentActivityCount}
+                  value={studentsError ? '-' : studentsLoading ? '…' : recentActivityCount}
                   label="Aktif 7 Hari Terakhir"
                 />
               </div>
@@ -423,8 +443,8 @@ export function TeacherDashboardPage() {
           <section className="teacher-dashboard-students-section">
             <div className="teacher-dashboard-section-heading">
               <div>
-                <p className="eyebrow">PROGRESS SISWA</p>
-                <h2>Progress akademik siswa</h2>
+                <p className="eyebrow">PROGRES SISWA</p>
+                <h2>Perkembangan siswa</h2>
               </div>
               <span>{studentsLoading ? 'Memuat…' : `${students.length} siswa`}</span>
             </div>
@@ -436,8 +456,8 @@ export function TeacherDashboardPage() {
             ) : studentsError ? (
               <div className="teacher-dashboard-state-card" role="alert">
                 <AlertCircle size={26}/>
-                <h2>Progress siswa belum dapat dimuat.</h2>
-                <p>Scope kelas tetap aman. Silakan coba lagi.</p>
+                <h2>Progres siswa belum dapat dimuat.</h2>
+                <p>Silakan coba lagi.</p>
                 <button
                   type="button"
                   className="teacher-dashboard-secondary-link"
@@ -449,7 +469,7 @@ export function TeacherDashboardPage() {
             ) : students.length === 0 ? (
               <div className="teacher-dashboard-state-card">
                 <UsersRound size={28}/>
-                <h2>Belum ada siswa dalam scope kelas ini.</h2>
+                <h2>Belum ada siswa di kelas ini.</h2>
               </div>
             ) : (
               <div className="teacher-student-progress-grid">

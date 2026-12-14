@@ -81,3 +81,45 @@ button.teacher-dashboard-secondary-link{font:inherit}
   .teacher-dashboard-shortcuts {width:100%}
   .teacher-dashboard-shortcuts a {flex:1 1 auto}
 }
+
+.teacher-dashboard-page .prep {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.prep section {display:flex;flex-direction:column;align-items:flex-start;gap:9px;background:var(--cream);border:1px solid var(--line);padding:16px 18px 8px;border-radius:15px;min-width:0;overflow-wrap:anywhere}
+.prep h3,.prep a,.prep footer {display:flex;align-items:center;gap:7px}
+.prep h3 {font-size:13px;margin:0;color:var(--maroon)}
+.prep strong {font-size:17px;line-height:1.45;white-space:pre-line}
+.prep p,.prep details {font-size:13px;line-height:1.6;color:var(--muted);margin:0;white-space:pre-line}
+.prep summary,.prep button {cursor:pointer;color:var(--maroon);font-weight:650}
+.prep button {background:none;border:0;text-decoration:underline}
+.prep footer {margin-top:auto;flex-wrap:wrap;gap:16px}
+.prep a {min-height:42px;font-weight:750;font-size:13px;text-decoration:none;color:var(--maroon)}
+.prep a:hover {text-decoration:underline}
+@media(max-width:760px){.teacher-dashboard-page .prep{grid-template-columns:1fr}}
+
+.meeting {background:var(--cream);border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin-top:16px;font-size:13px;color:var(--ink)}
+.meeting-title,.meeting-inputs,.meeting h3,.lesson-link>div,.lesson-link label {display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.meeting-title,.lesson-link label {justify-content:space-between}
+.meeting h3 {color:var(--maroon);font-size:14px;margin:0}
+.meeting strong {font-size:16px}
+.meeting p,.meeting-title>span {color:var(--muted);margin:5px 0;line-height:1.55}
+.meeting button,.meeting input,.meeting select,.lesson-link select {font:inherit;color:var(--maroon);border:1px solid var(--line);border-radius:10px;background:var(--white);padding:9px;min-height:42px;max-width:100%}
+.meeting button {font-weight:700}
+.meeting button:hover {border-color:var(--maroon)}
+.meeting button.teacher-dashboard-primary-link {background:var(--maroon);color:var(--white)}
+.meeting fieldset {min-width:0;padding:0;border:0;margin:12px 0}
+.meeting legend,.meeting label,.lesson-link label {font-weight:700}
+.meeting label {display:grid;gap:4px;min-width:0;margin:8px 0;flex:1 1 125px}
+.meeting-inputs {align-items:center;margin-top:6px}
+.meeting input {min-width:0;width:100%}
+.meeting-slot {border-top:1px solid var(--line);padding:8px 0}
+.meeting [role=alert] {color:var(--maroon);font-weight:700}
+.lesson-link {width:100%;border-top:1px solid var(--line);padding-top:8px}
+.lesson-link>div {gap:14px}
+@media(max-width:640px){.meeting-title>* {width:100%}.meeting-title+.meeting-title {margin-top:12px}.meeting {padding:12px}}
+
+.prep .prep-stats {display:grid;grid-template-columns:1fr 1fr 1.45fr;gap:6px;width:100%;margin:2px 0}
+.prep-stats div {display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;border-radius:10px;padding:10px 3px;background:var(--white);border:1px solid var(--line)}
+.prep-stats dd {margin:0;color:var(--maroon);font-size:21px;font-weight:800}
+.prep-stats dt {font-size:12px;color:var(--muted);text-align:center}
+.prep .prep-focus {width:100%;padding-block:7px}
+.prep-focus strong {display:block;margin:4px 0}
+.prep-focus progress {width:100%;height:9px;accent-color:var(--maroon)}
