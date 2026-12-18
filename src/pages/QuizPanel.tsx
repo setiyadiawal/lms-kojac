@@ -1,4 +1,4 @@
-import { BookOpenCheck, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, RefreshCw } from 'lucide-react';
+import { BookOpenCheck, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, RefreshCw, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import './QuizPanel.css';
@@ -88,11 +88,15 @@ export function QuizPanel({ classId }: { classId?: string }) {
         <strong>Hasil siswa</strong>
         {q.results?.map((r,i) => <div className="quiz-line" key={i}>{r.name}<strong>{r.score}/100</strong></div>)}
         {!q.results?.length && <small>Belum ada jawaban masuk.</small>}
+        {q.closed && q.results?.some(r=>r.score<100) && <RetryPanel quiz={q} teacher/>}
         {!q.closed && <button type="button" disabled={busy} className="assignment-secondary-button"
-          onClick={() => { if (window.confirm('Tutup kuis ini untuk semua siswa?')) void save('close',{id:q.id}); }}>Tutup kuis</button>}
-      </div> : q.score != null ? <div className="quiz-score" role="status">
+          onClick={() => { if (window.confirm('Tutup kuis ini? Siswa yang sudah mengirim jawaban dapat mengikuti satu remedial untuk soal yang salah.')) void save('close',{id:q.id}); }}>Tutup kuis</button>}
+      </div> : q.score != null ? <><div className="quiz-score" role="status">
         <CircleCheck size={32}/><div>Jawaban terkirim<strong>Nilai kamu {q.score}/100</strong></div>
-      </div> : q.closed ? <p>Waktu menjawab sudah berakhir.</p> :
+      </div>
+      {q.score<100 && (q.closed ? <RetryPanel quiz={q} teacher={false}/> :
+        <p className="retry-hint">Latihan remedial tersedia setelah pengajar menutup kuis. Nilai awal tetap.</p>)}
+      </> : q.closed ? <p>Waktu menjawab sudah berakhir.</p> :
       <QuizAttempt quiz={q} busy={busy} onSend={answers => void save('submit',{id:q.id, answers})}/>}
     </details>)}
     <div role="status">{busy ? 'Memproses kuis…' : message}</div>
@@ -145,7 +149,58 @@ function QuestionAnalysis({quiz}: {quiz: Quiz}) {
   </section>;
 }
 
-function QuizAttempt({quiz, busy, onSend}: {quiz: Quiz; busy: boolean; onSend: (answers: number[]) => void}) {
+type RetryResult = {correct:number; total:number};
+type RetryRow = {name:string; initial:number; correct:number|null; total:number|null};
+
+function RetryPanel({quiz,teacher}:{quiz:Quiz;teacher:boolean}) {
+  const [indices,setIndices]=useState<number[]>([]);
+  const [result,setResult]=useState<RetryResult>();
+  const [rows,setRows]=useState<RetryRow[]>();
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  async function request(choices:number[]|null) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const {data,error}=await supabase.rpc('kojac_quiz_retry',{qid:quiz.id,teacher_view:teacher,choices});
+      if (error || !data) throw error;
+      if (teacher && Array.isArray(data)) setRows(data);
+      else if (!teacher && Number.isInteger(data.correct)) setResult(data);
+      else if (!teacher && data.indices?.length && data.indices.every((i:number)=>quiz.questions[i])) setIndices(data.indices);
+      else throw new Error('retry');
+    } catch {
+      setError(choices ? 'Pengiriman belum terkonfirmasi. Jawaban masih tersedia. Coba kirim lagi.' :
+        'Remedial belum bisa dimuat. Periksa koneksi dan akses kelas, lalu coba lagi.');
+    } finally { setBusy(false); }
+  }
+  return <section className="retry-box" aria-label="Remedial">
+    <h3><RotateCcw size={18}/>{teacher ? 'Rekap remedial' : 'Latihan remedial'}</h3>
+    <small>{teacher ? 'Peserta aktif yang memiliki jawaban salah. Hasil remedial tidak mengubah nilai awal.' :
+      'Satu latihan opsional untuk soal yang salah. Nilai awal kamu tetap.'}</small>
+    {!result && !indices.length && <button type="button" disabled={busy} onClick={()=>void request(null)}
+      className={teacher?'assignment-secondary-button':'assignment-primary-button'}>
+      {busy?'Memuat…':teacher ? (rows?'Perbarui rekap':'Lihat rekap') : 'Buka remedial'}
+    </button>}
+    {rows?.length===0 && <small>Tidak ada peserta aktif yang perlu remedial.</small>}
+    {rows && rows.length>0 && <>
+      <strong>{rows.filter(row=>row.correct!==null).length} dari {rows.length} peserta sudah berlatih</strong>
+      {rows.map((row,i)=><div className="quiz-line" key={i}>
+        <div>{row.name}<small>Nilai awal {row.initial}/100</small></div>
+        <strong>{row.correct===null ? 'Belum berlatih' : row.correct+' dari '+row.total+' benar'}</strong>
+      </div>)}
+    </>}
+    {result ? <div className="retry-result" role="status">
+      <strong>{result.correct} dari {result.total} soal remedial benar</strong>
+      <small>{result.correct===result.total ? 'Semua soal latihan terjawab dengan benar.' :
+        'Masih ada '+(result.total-result.correct)+' soal yang perlu diulas bersama pengajar.'}</small>
+    </div> : indices.length>0 && <QuizAttempt retry busy={busy} onSend={answers=>void request(answers)}
+      quiz={{...quiz,id:quiz.id+'-retry',questions:indices.map(i=>quiz.questions[i])}}/>}
+    {error && <div role="alert">{error}</div>}
+  </section>;
+}
+
+function QuizAttempt({quiz, busy, onSend, retry=false}: {quiz: Quiz; busy: boolean; onSend: (answers: number[]) => void; retry?:boolean}) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<number[]>(() => quiz.questions.map(() => -1));
   const [notice, setNotice] = useState('');
@@ -164,7 +219,8 @@ function QuizAttempt({quiz, busy, onSend}: {quiz: Quiz; busy: boolean; onSend: (
     if (missing >= 0) {
       go(missing);
       setNotice('Lengkapi jawaban ini sebelum mengirim.');
-    } else if (window.confirm('Kirim semua jawaban sekarang? Setelah dikirim, jawaban tidak dapat diubah.')) {
+    } else if (window.confirm(retry ? 'Kirim remedial satu kali? Nilai kuis awal tidak berubah.' :
+      'Kirim semua jawaban sekarang? Setelah dikirim, jawaban tidak dapat diubah.')) {
       onSend(answers);
     }
   }
@@ -198,7 +254,7 @@ function QuizAttempt({quiz, busy, onSend}: {quiz: Quiz; busy: boolean; onSend: (
         <ChevronLeft size={16}/>Sebelumnya
       </button>
       <button type="button" className="assignment-primary-button" disabled={busy} onClick={advance}>
-        {index === total-1 ? (done < total ? 'Lengkapi jawaban' : 'Kirim jawaban') : 'Selanjutnya'}<ChevronRight size={16}/>
+        {index === total-1 ? (done < total ? 'Lengkapi jawaban' : retry ? 'Kirim remedial' : 'Kirim jawaban') : 'Selanjutnya'}<ChevronRight size={16}/>
       </button>
     </div>
   </div>;
